@@ -7,7 +7,6 @@ import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { ref, push, set } from 'firebase/database';
 import { db } from '@/lib/firebase';
-import { useAuth } from '@/hooks/use-auth';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 import { Button } from '@/components/ui/button';
@@ -18,7 +17,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import Link from 'next/link';
 
 const formSchema = z.object({
   title: z.string().min(2, { message: 'Title must be at least 2 characters.' }),
@@ -45,7 +43,6 @@ const categories = [
 ];
 
 export default function AddBookForm() {
-  const { user, loading: authLoading } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [formLoading, setFormLoading] = useState(false);
   const router = useRouter();
@@ -62,12 +59,6 @@ export default function AddBookForm() {
   });
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!user) {
-      toast({ title: 'Not authenticated', description: 'Please log in to add a book.', variant: 'destructive' });
-      router.push('/login');
-      return;
-    }
-
     setFormLoading(true);
     setError(null);
 
@@ -97,22 +88,6 @@ export default function AddBookForm() {
       setFormLoading(false);
     }
   };
-
-  if (authLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (!user) {
-    return (
-      <Alert>
-        <AlertCircle className="h-4 w-4" />
-        <AlertTitle>Access Denied</AlertTitle>
-        <AlertDescription>
-          You must be logged in to add a book. <Link href="/login" className="font-bold text-primary hover:underline">Login here</Link>.
-        </AlertDescription>
-      </Alert>
-    );
-  }
 
   return (
     <>

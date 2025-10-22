@@ -7,7 +7,7 @@ export default function MyLoansPage() {
       <Card>
         <CardHeader>
           <CardTitle className="font-headline text-3xl">My Loans</CardTitle>
-          <CardDescription>Here is a record of your current and past book loans.</CardDescription>
+          <CardDescription>Authentication is disabled. Please enable it to see your loans.</CardDescription>
         </CardHeader>
         <CardContent>
           <MyLoansClient />
