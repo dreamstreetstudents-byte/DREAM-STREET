@@ -57,7 +57,7 @@ function EditLoanForm({ loan, onFinished }: { loan: Loan; onFinished: () => void
     try {
       const updates: Partial<Loan> = {
         dueDate: dueDate ? format(dueDate, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") : loan.dueDate,
-        returnedDate: returnedDate ? format(returnedDate, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") : undefined,
+        returnedDate: returnedDate ? format(returnedDate, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") : null,
       };
 
       // If we are marking as returned, also update the book status

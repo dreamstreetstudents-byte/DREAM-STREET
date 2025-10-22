@@ -20,7 +20,7 @@ export interface Loan {
   bookTitle: string;
   borrowedDate: string; // ISO 8601 format
   dueDate: string;      // ISO 8601 format
-  returnedDate?: string; // ISO 8601 format
+  returnedDate?: string | null; // ISO 8601 format
 }
 
 export interface UserProfile {
