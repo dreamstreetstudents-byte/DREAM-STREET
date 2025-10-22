@@ -1,20 +1,13 @@
-import AddStudentForm from '@/components/students/add-student-form';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import StudentManagement from '@/components/students/student-management';
 
 export default function AddStudentPage() {
   return (
     <div className="container mx-auto p-4 md:p-8">
-      <div className="max-w-2xl mx-auto">
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-headline text-3xl">Add a New Student</CardTitle>
-            <CardDescription>Fill out the details below to add a new student to the library system.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <AddStudentForm />
-          </CardContent>
-        </Card>
-      </div>
+      <header className="mb-8">
+        <h1 className="font-headline text-4xl md:text-5xl font-bold text-primary">Student Management</h1>
+        <p className="text-muted-foreground mt-2">Add, view, and manage student records in the library system.</p>
+      </header>
+      <StudentManagement />
     </div>
   );
 }
