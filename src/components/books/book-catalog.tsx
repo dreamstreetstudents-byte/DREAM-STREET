@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { ref, onValue, off, set } from 'firebase/database';
+import { ref, onValue, off } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import type { Book } from '@/lib/types';
 import BookCard from './book-card';
