@@ -17,8 +17,8 @@ import { AlertCircle } from 'lucide-react';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
-  studentId: z.string().min(1, { message: 'Student ID is required.' }),
-  email: z.string().email({ message: 'Please enter a valid email address.' }),
+  membershipNumber: z.string().min(1, { message: 'Membership number is required.' }),
+  batch: z.string().min(1, { message: 'Batch is required.' }),
 });
 
 export default function AddStudentForm() {
@@ -31,8 +31,8 @@ export default function AddStudentForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      studentId: '',
-      email: '',
+      membershipNumber: '',
+      batch: '',
     },
   });
 
@@ -54,8 +54,6 @@ export default function AddStudentForm() {
         description: `"${values.name}" has been added to the system.`,
       });
       form.reset();
-      // Optionally, you can redirect the user
-      // router.push('/students'); 
     } catch (err: any) {
       setError('Failed to add the student. Please try again.');
       console.error(err);
@@ -90,12 +88,12 @@ export default function AddStudentForm() {
           />
            <FormField
             control={form.control}
-            name="studentId"
+            name="membershipNumber"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Student ID</FormLabel>
+                <FormLabel>Membership Number</FormLabel>
                 <FormControl>
-                  <Input placeholder="STU12345" {...field} />
+                  <Input placeholder="LIB-001" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -103,12 +101,12 @@ export default function AddStudentForm() {
           />
           <FormField
             control={form.control}
-            name="email"
+            name="batch"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email</FormLabel>
+                <FormLabel>Batch</FormLabel>
                 <FormControl>
-                  <Input placeholder="john.doe@example.com" {...field} />
+                  <Input placeholder="2024-2028" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
