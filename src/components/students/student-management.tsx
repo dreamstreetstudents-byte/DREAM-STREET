@@ -28,19 +28,23 @@ import {
   DialogClose,
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { Search, MoreHorizontal, Edit, Trash2, UserX } from 'lucide-react';
+import { Search, MoreHorizontal, Edit, Trash2, UserX, BookOpen, BookCheck } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import AddStudentForm from './add-student-form';
 import { Skeleton } from '../ui/skeleton';
+import type { Student, Loan } from '@/lib/types';
+import { Badge } from '../ui/badge';
 
-interface Student {
-  id: string;
-  name: string;
-  membershipNumber: string;
-  batch: string;
+
+interface StudentRowProps {
+  student: Student;
+  loan: Loan | undefined;
+  onDelete: (id: string) => void;
+  onEdit: (student: Student) => void;
 }
 
-function StudentRow({ student, onDelete, onEdit }: { student: Student; onDelete: (id: string) => void; onEdit: (student: Student) => void; }) {
+
+function StudentRow({ student, loan, onDelete, onEdit }: StudentRowProps) {
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   return (
@@ -49,6 +53,19 @@ function StudentRow({ student, onDelete, onEdit }: { student: Student; onDelete:
         <TableCell className="font-medium">{student.name}</TableCell>
         <TableCell>{student.membershipNumber}</TableCell>
         <TableCell>{student.batch}</TableCell>
+        <TableCell>
+          {loan ? (
+            <Badge variant="destructive">
+              <BookOpen className="mr-2 h-3 w-3" />
+              On Loan: {loan.bookTitle}
+            </Badge>
+          ) : (
+            <Badge variant="default" className="bg-green-600 hover:bg-green-700">
+               <BookCheck className="mr-2 h-3 w-3" />
+              Returned
+            </Badge>
+          )}
+        </TableCell>
         <TableCell className="text-right">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -144,6 +161,7 @@ function EditStudentForm({ student, onFinished }: { student: Student; onFinished
 
 export default function StudentManagement() {
   const [students, setStudents] = useState<Student[]>([]);
+  const [loans, setLoans] = useState<Loan[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedBatch, setSelectedBatch] = useState('all');
@@ -154,17 +172,28 @@ export default function StudentManagement() {
 
   useEffect(() => {
     const studentsRef = ref(db, 'students');
-    const listener = onValue(studentsRef, (snapshot) => {
+    const loansRef = ref(db, 'loans');
+
+    const studentsListener = onValue(studentsRef, (snapshot) => {
       const data = snapshot.val();
       const studentList: Student[] = data ? Object.values(data) : [];
       setStudents(studentList);
-      setLoading(false);
-
+      
       const uniqueBatches = [...new Set(studentList.map(s => s.batch))];
       setBatches(uniqueBatches);
     });
 
-    return () => off(studentsRef, 'value', listener);
+    const loansListener = onValue(loansRef, (snapshot) => {
+      const data = snapshot.val();
+      const loansList: Loan[] = data ? Object.values(data) : [];
+      setLoans(loansList);
+      setLoading(false);
+    });
+
+    return () => {
+      off(studentsRef, 'value', studentsListener);
+      off(loansRef, 'value', loansListener);
+    };
   }, []);
 
   const handleDelete = async (id: string) => {
@@ -190,6 +219,16 @@ export default function StudentManagement() {
       return matchesSearch && matchesBatch;
     });
   }, [students, searchTerm, selectedBatch]);
+
+  const studentLoanMap = useMemo(() => {
+    const map = new Map<string, Loan>();
+    loans.forEach(loan => {
+      if (!loan.returnedDate) {
+        map.set(loan.studentId, loan);
+      }
+    });
+    return map;
+  }, [loans]);
 
 
   return (
@@ -246,12 +285,19 @@ export default function StudentManagement() {
                     <TableHead>Name</TableHead>
                     <TableHead>Membership #</TableHead>
                     <TableHead>Batch</TableHead>
+                    <TableHead>Loan Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredStudents.map(student => (
-                    <StudentRow key={student.id} student={student} onDelete={handleDelete} onEdit={handleEdit} />
+                    <StudentRow 
+                      key={student.id} 
+                      student={student} 
+                      loan={studentLoanMap.get(student.id)}
+                      onDelete={handleDelete} 
+                      onEdit={handleEdit} 
+                    />
                   ))}
                 </TableBody>
               </Table>
@@ -280,3 +326,5 @@ export default function StudentManagement() {
     </div>
   );
 }
+
+    
