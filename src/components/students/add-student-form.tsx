@@ -38,7 +38,7 @@ export default function AddStudentForm() {
         setBatches(Object.values(data));
       } else {
         // Add some default batches if none exist
-        const defaultBatches = ["2021-2025", "2022-2026", "2023-2027", "2024-2028"];
+        const defaultBatches = ["1", "2", "3", "4"];
         defaultBatches.forEach(batch => {
           const newBatchRef = push(batchesRef);
           set(newBatchRef, batch);
@@ -175,7 +175,7 @@ export default function AddStudentForm() {
                       </DialogHeader>
                       <div className="flex items-center space-x-2">
                         <Input
-                          placeholder="e.g., 2025-2029"
+                          placeholder="e.g., 5"
                           value={newBatch}
                           onChange={(e) => setNewBatch(e.target.value)}
                         />

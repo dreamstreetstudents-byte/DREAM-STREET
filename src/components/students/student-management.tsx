@@ -213,7 +213,7 @@ function EditStudentForm({ student, onFinished }: { student: Student; onFinished
                 </DialogHeader>
                 <div className="flex items-center space-x-2">
                     <Input
-                    placeholder="e.g., 2025-2029"
+                    placeholder="e.g., 5"
                     value={newBatch}
                     onChange={(e) => setNewBatch(e.target.value)}
                     />
