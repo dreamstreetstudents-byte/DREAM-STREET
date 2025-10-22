@@ -38,7 +38,7 @@ import {
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useToast } from '@/hooks/use-toast';
-import { Search, MoreHorizontal, Edit, Trash2, CalendarIcon, FileX, Info } from 'lucide-react';
+import { Search, MoreHorizontal, Edit, Trash2, CalendarIcon, FileX, Info, Undo } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '../ui/skeleton';
 import type { Loan } from '@/lib/types';
@@ -170,6 +170,37 @@ export default function LoanHistory() {
     return () => off(loansRef, 'value', listener);
   }, []);
 
+  const handleReturnBook = async (loan: Loan) => {
+    const loanRef = ref(db, `loans/${loan.id}`);
+    const bookRef = ref(db, `books/${loan.bookId}`);
+    
+    try {
+      // Update loan with returnedDate
+      await update(loanRef, {
+        returnedDate: new Date().toISOString(),
+      });
+
+      // Update book status to available
+      await update(bookRef, {
+        isAvailable: true,
+        loanId: null,
+        borrowedBy: null,
+      });
+
+      toast({
+        title: 'Book Returned',
+        description: `"${loan.bookTitle}" has been marked as returned.`,
+      });
+    } catch (error) {
+      console.error("Return book error:", error);
+      toast({
+        title: 'Error',
+        description: 'Failed to return the book. Please try again.',
+        variant: 'destructive',
+      });
+    }
+  };
+
   const handleDelete = async (loan: Loan) => {
     if (!loan) return;
     const loanRef = ref(db, `loans/${loan.id}`);
@@ -275,6 +306,15 @@ export default function LoanHistory() {
                     )}
                   </TableCell>
                   <TableCell className="text-right">
+                    {!loan.returnedDate ? (
+                      <Button
+                        size="sm"
+                        onClick={() => handleReturnBook(loan)}
+                      >
+                        <Undo className="mr-2 h-4 w-4" />
+                        Return Book
+                      </Button>
+                    ) : null}
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" className="h-8 w-8 p-0">
