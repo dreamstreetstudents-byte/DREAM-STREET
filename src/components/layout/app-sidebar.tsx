@@ -21,6 +21,9 @@ import {
   Home,
   Sparkles,
   User,
+  Library,
+  BookUp,
+  FileText,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { signOut } from 'firebase/auth';
@@ -65,6 +68,36 @@ const AppSidebar = () => {
           </SidebarMenuItem>
           {user && (
             <>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip="Book Section"
+                  isActive={pathname === '/book-section'}
+                  onClick={() => router.push('/book-section')}
+                >
+                  <Library />
+                  <span>Book Section</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip="Issue Book"
+                  isActive={pathname === '/issue-book'}
+                  onClick={() => router.push('/issue-book')}
+                >
+                  <BookUp />
+                  <span>Issue Book</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip="Reports"
+                  isActive={pathname === '/reports'}
+                  onClick={() => router.push('/reports')}
+                >
+                  <FileText />
+                  <span>Reports</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   tooltip="My Loans"
