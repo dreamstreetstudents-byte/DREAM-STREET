@@ -59,15 +59,6 @@ export default function BookCard({ book }: BookCardProps) {
         <p className="text-xs text-muted-foreground mt-1"># {book.bookNumber}</p>
         <p className="text-sm text-muted-foreground mt-2 line-clamp-3 flex-grow">{book.description}</p>
       </CardContent>
-      <CardFooter className="p-4 pt-0">
-        {isBorrowedByCurrentUser ? (
-          <Button onClick={handleReturn} variant="outline" className="w-full">Return Book</Button>
-        ) : (
-          <Button onClick={handleBorrow} disabled={!book.isAvailable} className="w-full bg-primary hover:bg-primary/90">
-            {book.isAvailable ? 'Borrow' : 'Unavailable'}
-          </Button>
-        )}
-      </CardFooter>
     </Card>
   );
 }
