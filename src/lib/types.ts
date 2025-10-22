@@ -3,6 +3,8 @@ export interface Book {
   title: string;
   author: string;
   description: string;
+  bookNumber: string;
+  category: string;
   coverImageUrl: string;
   coverImageHint: string;
   isAvailable: boolean;

@@ -17,12 +17,32 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import Link from 'next/link';
 
 const formSchema = z.object({
   title: z.string().min(2, { message: 'Title must be at least 2 characters.' }),
   author: z.string().min(2, { message: 'Author must be at least 2 characters.' }),
+  bookNumber: z.string().min(1, { message: 'Book number is required.' }),
+  category: z.string({ required_error: 'Please select a category.' }),
   description: z.string().min(10, { message: 'Description must be at least 10 characters.' }),
 });
+
+const categories = [
+  "Fiction",
+  "Science Fiction",
+  "Fantasy",
+  "Mystery",
+  "Thriller",
+  "Romance",
+  "Horror",
+  "Non-Fiction",
+  "Biography",
+  "History",
+  "Science",
+  "Technology",
+  "Poetry",
+];
 
 export default function AddBookForm() {
   const { user, loading: authLoading } = useAuth();
@@ -36,6 +56,7 @@ export default function AddBookForm() {
     defaultValues: {
       title: '',
       author: '',
+      bookNumber: '',
       description: '',
     },
   });
@@ -58,6 +79,7 @@ export default function AddBookForm() {
 
       await set(newBookRef, {
         ...values,
+        id: newBookRef.key,
         isAvailable: true,
         coverImageUrl: randomImage.imageUrl.replace('/1/', `/${Math.floor(Math.random() * 100)}/`),
         coverImageHint: `${values.title} book cover`,
@@ -108,7 +130,7 @@ export default function AddBookForm() {
             name="title"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Book Title</FormLabel>
+                <FormLabel>Book Name</FormLabel>
                 <FormControl>
                   <Input placeholder="The Great Gatsby" {...field} />
                 </FormControl>
@@ -116,7 +138,7 @@ export default function AddBookForm() {
               </FormItem>
             )}
           />
-          <FormField
+           <FormField
             control={form.control}
             name="author"
             render={({ field }) => (
@@ -125,6 +147,43 @@ export default function AddBookForm() {
                 <FormControl>
                   <Input placeholder="F. Scott Fitzgerald" {...field} />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="bookNumber"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Book Number</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g., 978-0743273565" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+           <FormField
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Category</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a book category" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {categories.map((category) => (
+                      <SelectItem key={category} value={category}>
+                        {category}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}
