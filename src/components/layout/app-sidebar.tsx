@@ -19,6 +19,7 @@ import {
   Library,
   BookUp,
   FileText,
+  UserPlus,
 } from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';
 
@@ -104,6 +105,16 @@ const AppSidebar = () => {
             >
               <PlusCircle />
               <span>Add Book</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip="Add Student"
+              isActive={pathname === '/add-student'}
+              onClick={() => router.push('/add-student')}
+            >
+              <UserPlus />
+              <span>Add Student</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
