@@ -7,7 +7,7 @@ const firebaseConfig = {
   authDomain: "rabeeh-b66d3.firebaseapp.com",
   databaseURL: "https://rabeeh-b66d3-default-rtdb.firebaseio.com",
   projectId: "rabeeh-b66d3",
-  storageBucket: "rabeeh-b66d3.firebasestorage.app",
+  storageBucket: "rabeeh-b66d3.appspot.com",
   messagingSenderId: "895262965801",
   appId: "1:895262965801:web:1fd01311a442b655aa5c38",
   measurementId: "G-NP9ZJSBQ1K"

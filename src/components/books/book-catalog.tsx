@@ -10,12 +10,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Search } from 'lucide-react';
+import { Button } from '../ui/button';
+import { useRouter } from 'next/navigation';
 
 export default function BookCatalog() {
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [showAvailableOnly, setShowAvailableOnly] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const booksRef = ref(db, 'books');
@@ -105,10 +108,15 @@ export default function BookCatalog() {
           <h2 className="font-headline text-2xl font-semibold">No Books Found</h2>
           <p className="text-muted-foreground mt-2">
             {books.length === 0 
-              ? "There are no books in the library yet. Try adding one!"
+              ? "There are no books in the library yet. Be the first to add one!"
               : "Try adjusting your search or filter."
             }
           </p>
+           {books.length === 0 && (
+            <Button onClick={() => router.push('/add-book')} className="mt-4">
+              Add a Book
+            </Button>
+          )}
         </div>
       )}
     </div>
