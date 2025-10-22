@@ -56,6 +56,7 @@ export default function BookCard({ book }: BookCardProps) {
       <CardContent className="p-4 flex-grow flex flex-col">
         <CardTitle className="font-headline text-lg leading-tight mb-1 truncate">{book.title}</CardTitle>
         <p className="text-sm text-muted-foreground truncate">{book.author}</p>
+        <p className="text-xs text-muted-foreground mt-1"># {book.bookNumber}</p>
         <p className="text-sm text-muted-foreground mt-2 line-clamp-3 flex-grow">{book.description}</p>
       </CardContent>
       <CardFooter className="p-4 pt-0">
