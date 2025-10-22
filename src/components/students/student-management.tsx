@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { ref, onValue, off, remove, update } from 'firebase/database';
+import { ref, onValue, off, remove, update, push, set } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import {
   Table,
@@ -26,14 +26,16 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogTrigger,
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { Search, MoreHorizontal, Edit, Trash2, UserX, BookOpen, BookCheck } from 'lucide-react';
+import { Search, MoreHorizontal, Edit, Trash2, UserX, BookOpen, BookCheck, PlusCircle } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import AddStudentForm from './add-student-form';
 import { Skeleton } from '../ui/skeleton';
 import type { Student, Loan } from '@/lib/types';
 import { Badge } from '../ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
 interface StudentRowProps {
@@ -113,10 +115,49 @@ function StudentRow({ student, loan, onDelete, onEdit }: StudentRowProps) {
 function EditStudentForm({ student, onFinished }: { student: Student; onFinished: () => void; }) {
   const { toast } = useToast();
   const [formData, setFormData] = useState({ ...student });
+  const [batches, setBatches] = useState<string[]>([]);
+  const [newBatch, setNewBatch] = useState('');
+  const [isAddBatchOpen, setAddBatchOpen] = useState(false);
+
+  useEffect(() => {
+    const batchesRef = ref(db, 'batches');
+    const listener = onValue(batchesRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        setBatches(Object.values(data));
+      }
+    });
+    return () => off(batchesRef, 'value', listener);
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleBatchChange = (value: string) => {
+    setFormData(prev => ({ ...prev, batch: value }));
+  };
+
+  const handleAddBatch = async () => {
+    if (newBatch.trim() === '') return;
+    if (batches.includes(newBatch.trim())) {
+      toast({
+        title: 'Batch Exists',
+        description: 'This batch already exists in the list.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    const batchesRef = ref(db, 'batches');
+    const newBatchRef = push(batchesRef);
+    await set(newBatchRef, newBatch.trim());
+    setNewBatch('');
+    setAddBatchOpen(false);
+    toast({
+      title: 'Batch Added',
+      description: `"${newBatch.trim()}" has been added.`,
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -147,7 +188,43 @@ function EditStudentForm({ student, onFinished }: { student: Student; onFinished
       </div>
        <div>
         <label htmlFor="batch" className="block text-sm font-medium text-gray-700">Batch</label>
-        <Input id="batch" name="batch" value={formData.batch} onChange={handleChange} disabled />
+        <div className="flex gap-2">
+            <Select onValueChange={handleBatchChange} value={formData.batch}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Select a batch" />
+                </SelectTrigger>
+                <SelectContent>
+                {batches.map((batch) => (
+                    <SelectItem key={batch} value={batch}>
+                    {batch}
+                    </SelectItem>
+                ))}
+                </SelectContent>
+            </Select>
+            <Dialog open={isAddBatchOpen} onOpenChange={setAddBatchOpen}>
+                <DialogTrigger asChild>
+                <Button variant="outline" size="icon" className="shrink-0" aria-label="Add new batch">
+                    <PlusCircle />
+                </Button>
+                </DialogTrigger>
+                <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Add a New Batch</DialogTitle>
+                </DialogHeader>
+                <div className="flex items-center space-x-2">
+                    <Input
+                    placeholder="e.g., 2025-2029"
+                    value={newBatch}
+                    onChange={(e) => setNewBatch(e.target.value)}
+                    />
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose>
+                    <Button onClick={handleAddBatch}>Add Batch</Button>
+                </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
       </div>
       <DialogFooter>
         <DialogClose asChild>
@@ -326,5 +403,3 @@ export default function StudentManagement() {
     </div>
   );
 }
-
-    
