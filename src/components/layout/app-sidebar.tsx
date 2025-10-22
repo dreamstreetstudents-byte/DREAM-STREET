@@ -59,16 +59,6 @@ const AppSidebar = () => {
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
-              tooltip="Issue Book"
-              isActive={pathname === '/issue-book'}
-              onClick={() => router.push('/issue-book')}
-            >
-              <BookUp />
-              <span>Issue Book</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
               tooltip="Reports"
               isActive={pathname === '/reports'}
               onClick={() => router.push('/reports')}
