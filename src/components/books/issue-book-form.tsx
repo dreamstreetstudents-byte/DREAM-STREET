@@ -26,7 +26,8 @@ export default function IssueBookForm({ selectedBookId: initialBookId }: { selec
   const [error, setError] = useState<string | null>(null);
   const [formLoading, setFormLoading] = useState(false);
   const [students, setStudents] = useState<Student[]>([]);
-  const [books, setBooks] = useState<Book[]>([]);
+  const [allBooks, setAllBooks] = useState<Book[]>([]);
+  const [availableBooks, setAvailableBooks] = useState<Book[]>([]);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -40,8 +41,9 @@ export default function IssueBookForm({ selectedBookId: initialBookId }: { selec
     const booksRef = ref(db, 'books');
     const booksListener = onValue(booksRef, (snapshot) => {
       const data = snapshot.val();
-      const allBooks: Book[] = data ? Object.values(data) : [];
-      setBooks(allBooks.filter(book => book.isAvailable));
+      const booksList: Book[] = data ? Object.values(data) : [];
+      setAllBooks(booksList);
+      setAvailableBooks(booksList.filter(book => book.isAvailable));
     });
 
     return () => {
@@ -69,7 +71,7 @@ export default function IssueBookForm({ selectedBookId: initialBookId }: { selec
     setError(null);
     try {
       const student = students.find(s => s.id === values.studentId);
-      const book = books.find(b => b.id === values.bookId);
+      const book = allBooks.find(b => b.id === values.bookId);
 
       if (!student || !book) {
         throw new Error("Selected student or book not found.");
@@ -119,6 +121,10 @@ export default function IssueBookForm({ selectedBookId: initialBookId }: { selec
     }
   };
 
+  const booksForSelect = initialBookId
+    ? allBooks.filter(b => b.isAvailable || b.id === initialBookId)
+    : availableBooks;
+
   return (
     <>
       {error && (
@@ -164,21 +170,21 @@ export default function IssueBookForm({ selectedBookId: initialBookId }: { selec
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Book</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select onValueChange={field.onChange} value={field.value} disabled={!!initialBookId}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select an available book" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {books.length > 0 ? (
-                      books.map((book) => (
+                    {booksForSelect.length > 0 ? (
+                      booksForSelect.map((book) => (
                         <SelectItem key={book.id} value={book.id}>
                           {book.title}
                         </SelectItem>
                       ))
                     ) : (
-                      <SelectItem value="loading" disabled>No available books</SelectItem>
+                       <SelectItem value="loading" disabled>No available books</SelectItem>
                     )}
                   </SelectContent>
                 </Select>
